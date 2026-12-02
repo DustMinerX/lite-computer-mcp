@@ -25,7 +25,7 @@ if (process.platform === 'darwin' && existsSync(APP)) {
   const why = process.platform === 'darwin'
     ? `lite.computer is not installed on this Mac. Get it on the App Store: ${STORE}`
     : `lite.computer is a Mac app (macOS 14 or later, Apple Silicon). Get it on the App Store: ${STORE}`;
-  const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+  const VERSIONS = ['2025-11-25', '2025-06-18']; // single-message stdio only
   const MAX_LINE = 1024 * 1024;
   process.stderr.write(why + '\n');
   const send = msg => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...msg }) + '\n');
@@ -34,8 +34,9 @@ if (process.platform === 'darwin' && existsSync(APP)) {
   const handle = line => {
     let msg;
     try { msg = JSON.parse(line); } catch { return fail(null, -32700, 'Parse error'); }
-    if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
-      return fail(msg && typeof msg === 'object' && 'id' in msg ? msg.id : null, -32600, 'Invalid Request');
+    const okId = id => id === undefined || id === null || typeof id === 'string' || typeof id === 'number';
+    if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || !okId(msg.id)) {
+      return fail(msg && typeof msg === 'object' && okId(msg.id) && msg.id !== undefined ? msg.id : null, -32600, 'Invalid Request');
     }
     if (msg.id === undefined) return; // notifications need no reply
     if (msg.method === 'initialize') {
@@ -58,11 +59,13 @@ if (process.platform === 'darwin' && existsSync(APP)) {
   process.stdin.on('data', chunk => {
     buf += chunk;
     let i;
+    const tooLong = () => { process.stderr.write('lite-computer-mcp: message too long\n'); process.exit(1); };
     while ((i = buf.indexOf('\n')) >= 0) {
+      if (i > MAX_LINE) tooLong();
       const line = buf.slice(0, i).trim();
       buf = buf.slice(i + 1);
       if (line) handle(line);
     }
-    if (buf.length > MAX_LINE) { process.stderr.write('lite-computer-mcp: message too long\n'); process.exit(1); }
+    if (buf.length > MAX_LINE) tooLong();
   });
 }
