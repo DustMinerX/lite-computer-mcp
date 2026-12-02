@@ -5,22 +5,54 @@
 
 const { spawn } = require('node:child_process');
 const { existsSync } = require('node:fs');
+const { constants } = require('node:os');
 
 const APP = '/Applications/lite.computer.app/Contents/MacOS/lite-computer';
 const STORE = 'https://apps.apple.com/app/id6829410903';
 
 if (process.platform === 'darwin' && existsSync(APP)) {
   const child = spawn(APP, ['--mcp-stdio'], { stdio: 'inherit' });
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => child.kill(sig));
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(sig, () => {
+      child.kill(sig);
+      setTimeout(() => child.kill('SIGKILL'), 5000).unref(); // never hang on shutdown
+    });
+  }
   child.on('error', err => { process.stderr.write(`lite-computer-mcp: ${err.message}\n`); process.exit(1); });
-  child.on('exit', (code, sig) => process.exit(code ?? (sig ? 1 : 0)));
+  child.on('exit', (code, sig) => process.exit(code ?? 128 + (constants.signals[sig] || 0)));
 } else {
   // No app: answer as an MCP server with no tools, so the client shows why.
   const why = process.platform === 'darwin'
     ? `lite.computer is not installed on this Mac. Get it on the App Store: ${STORE}`
     : `lite.computer is a Mac app (macOS 14 or later, Apple Silicon). Get it on the App Store: ${STORE}`;
+  const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+  const MAX_LINE = 1024 * 1024;
   process.stderr.write(why + '\n');
-  const reply = (id, result) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n');
+  const send = msg => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...msg }) + '\n');
+  const fail = (id, code, message) => send({ id, error: { code, message } });
+
+  const handle = line => {
+    let msg;
+    try { msg = JSON.parse(line); } catch { return fail(null, -32700, 'Parse error'); }
+    if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
+      return fail(msg && typeof msg === 'object' && 'id' in msg ? msg.id : null, -32600, 'Invalid Request');
+    }
+    if (msg.id === undefined) return; // notifications need no reply
+    if (msg.method === 'initialize') {
+      const asked = msg.params?.protocolVersion;
+      if (typeof asked !== 'string') return fail(msg.id, -32602, 'protocolVersion is required');
+      return send({ id: msg.id, result: {
+        protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
+        capabilities: { tools: {} },
+        serverInfo: { name: 'lite-computer', version: require('./package.json').version },
+        instructions: why,
+      } });
+    }
+    if (msg.method === 'tools/list') return send({ id: msg.id, result: { tools: [] } });
+    if (msg.method === 'ping') return send({ id: msg.id, result: {} });
+    fail(msg.id, -32601, why);
+  };
+
   let buf = '';
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', chunk => {
@@ -29,24 +61,8 @@ if (process.platform === 'darwin' && existsSync(APP)) {
     while ((i = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, i).trim();
       buf = buf.slice(i + 1);
-      if (!line) continue;
-      let msg;
-      try { msg = JSON.parse(line); } catch { continue; }
-      if (msg.id === undefined) continue; // notifications need no reply
-      if (msg.method === 'initialize') {
-        reply(msg.id, {
-          protocolVersion: msg.params?.protocolVersion ?? '2025-06-18',
-          capabilities: { tools: {} },
-          serverInfo: { name: 'lite-computer', version: require('./package.json').version },
-          instructions: why,
-        });
-      } else if (msg.method === 'tools/list') {
-        reply(msg.id, { tools: [] });
-      } else if (msg.method === 'ping') {
-        reply(msg.id, {});
-      } else {
-        process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: msg.id, error: { code: -32601, message: why } }) + '\n');
-      }
+      if (line) handle(line);
     }
+    if (buf.length > MAX_LINE) { process.stderr.write('lite-computer-mcp: message too long\n'); process.exit(1); }
   });
 }

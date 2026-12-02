@@ -4,7 +4,7 @@
   "description": "Connects any MCP client to lite.computer, the Mac app that shows a folder of AI-written HTML pages as a live gallery, graph and reader.",
   "mcpName": "io.github.DustMinerX/lite-computer",
   "bin": { "lite-computer-mcp": "index.js" },
-  "files": ["index.js", "README.md", "LICENSE"],
+  "files": ["index.js", "server.json", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "keywords": ["mcp", "model-context-protocol", "lite.computer", "html", "showspace", "macos"],
   "homepage": "https://lite.computer",

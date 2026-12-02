@@ -19,8 +19,9 @@ one in-app purchase of US$49 unlocks the Mac, iPhone and iPad apps together.
 No subscription. Mac: Apple Silicon, macOS 14 or later.
 
 Without the app, this package still starts, offers no tools, and says where to
-get the app. With the app installed but closed, the connection still starts
-and tells your agent the app is not open.
+get the app. With the app installed but closed, the app's own server still
+starts, lists its tools, answers `get_guide`, and tells your agent the app was
+not open when the connection started.
 
 ## Set up
 

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DustMinerX/lite-computer",
+  "title": "lite.computer",
+  "description": "Connects your agent to lite.computer, a Mac app that shows AI-written HTML pages as a live gallery.",
+  "repository": {
+    "url": "https://github.com/DustMinerX/lite-computer-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://lite.computer",
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "lite-computer-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
