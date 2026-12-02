@@ -34,8 +34,9 @@ if (process.platform === 'darwin' && existsSync(APP)) {
   const handle = line => {
     let msg;
     try { msg = JSON.parse(line); } catch { return fail(null, -32700, 'Parse error'); }
-    const okId = id => id === undefined || id === null || typeof id === 'string' || typeof id === 'number';
-    if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || !okId(msg.id)) {
+    const okId = id => id === undefined || id === null || typeof id === 'string' || Number.isFinite(id);
+    if (!msg || typeof msg !== 'object' || Array.isArray(msg) || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string' || !okId(msg.id) ||
+        ('params' in msg && (msg.params === null || typeof msg.params !== 'object'))) {
       return fail(msg && typeof msg === 'object' && okId(msg.id) && msg.id !== undefined ? msg.id : null, -32600, 'Invalid Request');
     }
     if (msg.id === undefined) return; // notifications need no reply
@@ -61,11 +62,11 @@ if (process.platform === 'darwin' && existsSync(APP)) {
     let i;
     const tooLong = () => { process.stderr.write('lite-computer-mcp: message too long\n'); process.exit(1); };
     while ((i = buf.indexOf('\n')) >= 0) {
-      if (i > MAX_LINE) tooLong();
+      if (Buffer.byteLength(buf.slice(0, i), 'utf8') > MAX_LINE) tooLong();
       const line = buf.slice(0, i).trim();
       buf = buf.slice(i + 1);
       if (line) handle(line);
     }
-    if (buf.length > MAX_LINE) tooLong();
+    if (Buffer.byteLength(buf, 'utf8') > MAX_LINE) tooLong();
   });
 }
