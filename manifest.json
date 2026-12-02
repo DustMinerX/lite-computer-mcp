@@ -1,0 +1,57 @@
+{
+  "manifest_version": "0.2",
+  "name": "lite-computer-mcp",
+  "display_name": "lite.computer",
+  "version": "1.0.0",
+  "description": "Connects your agent to lite.computer, a Mac app that shows AI-written HTML pages as a live gallery.",
+  "long_description": "lite.computer is a Mac app (App Store: https://apps.apple.com/app/id6829410903; free 14-day trial, then US$49 once for Mac, iPhone and iPad) that shows a folder of AI-written HTML pages, a Showspace, as a live gallery, a graph of the links between pages and a reader. This bundle starts the MCP server built into the app and passes messages through unchanged. It needs the app installed; without it, the server offers no tools and says where to get the app.",
+  "author": {
+    "name": "Veue Management Corp",
+    "email": "support@lite.computer",
+    "url": "https://lite.computer"
+  },
+  "homepage": "https://lite.computer",
+  "documentation": "https://lite.computer/help/agent-connection.html",
+  "support": "https://lite.computer/resource-center.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DustMinerX/lite-computer-mcp"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/index.js"]
+    }
+  },
+  "tools": [
+    { "name": "get_guide", "description": "The page rules and the open Showspace's name and path." },
+    { "name": "list_vault", "description": "The indexed pages, with whether lite.html links to each." },
+    { "name": "list_comments", "description": "The person's comments on pages, newest first." },
+    { "name": "read_file", "description": "A page's HTML." },
+    { "name": "search", "description": "Pages ranked by title, path and text." },
+    { "name": "get_links", "description": "A page's inbound and outbound links." },
+    { "name": "get_theme", "description": "The Showspace's six colors." },
+    { "name": "get_diagnostics", "description": "Broken links, unresolved assets and index capacity." },
+    { "name": "list_spaces", "description": "The Showspaces this Mac remembers." },
+    { "name": "switch_space", "description": "Open a remembered Showspace." },
+    { "name": "open_file", "description": "Show a page in a window." },
+    { "name": "set_view", "description": "Switch a window between reader and gallery." },
+    { "name": "list_windows", "description": "Every window and its tabs." },
+    { "name": "list_displays", "description": "Every display." },
+    { "name": "open_window", "description": "Open a new window." },
+    { "name": "explode", "description": "One window per open tab, across the displays." },
+    { "name": "implode", "description": "Gather every window's tabs back into one." },
+    { "name": "set_sidebar", "description": "Show or hide the folder tree." },
+    { "name": "set_presenting", "description": "Enter or leave presentation." },
+    { "name": "close_tab", "description": "Close the tab showing a page." },
+    { "name": "close_window", "description": "Close a window and its tabs." }
+  ],
+  "keywords": ["lite.computer", "html", "showspace", "dashboard", "macos"],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": ["darwin"],
+    "runtimes": { "node": ">=18.0.0" }
+  }
+}
