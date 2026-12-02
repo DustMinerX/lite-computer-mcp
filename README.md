@@ -37,6 +37,12 @@ Codex:
 codex mcp add lite-computer -- npx -y lite-computer-mcp
 ```
 
+Hermes Agent:
+
+```sh
+hermes mcp add lite-computer --command npx --args -y lite-computer-mcp
+```
+
 Claude Desktop, Cursor and other clients:
 
 ```json
