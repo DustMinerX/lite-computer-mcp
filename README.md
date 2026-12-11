@@ -54,13 +54,15 @@ command `/Applications/lite.computer.app/Contents/MacOS/lite-computer`,
 argument `--mcp-stdio`. Every client's setting:
 https://lite.computer/help/agent-connection.html
 
-## The twenty-one tools
+## The twenty-two tools
 
-`get_guide`, `list_vault`, `list_comments`, `read_file`, `search`, `get_links`,
-`get_theme`, `get_diagnostics`, `list_spaces`, `switch_space`, `open_file`,
-`set_view`, `list_windows`, `list_displays`, `open_window`, `explode`, `implode`,
-`set_sidebar`, `set_presenting`, `close_tab`, `close_window`. None of them
-writes, renames or deletes a file. Reference:
+`get_guide`, `list_vault`, `list_comments`, `mark_comments_done`, `read_file`,
+`search`, `get_links`, `get_theme`, `get_diagnostics`, `list_spaces`,
+`switch_space`, `open_file`, `set_view`, `list_windows`, `list_displays`,
+`open_window`, `explode`, `implode`, `set_sidebar`, `set_presenting`,
+`close_tab`, `close_window`. None of them writes, renames or deletes a page.
+`mark_comments_done` ticks off the person's comments, only when they tell the
+agent to. Reference:
 https://lite.computer/help/agent-commands.html
 
 The skill that teaches an agent to write pages for a Showspace:

@@ -29,6 +29,7 @@
     { "name": "get_guide", "description": "The page rules and the open Showspace's name and path." },
     { "name": "list_vault", "description": "The indexed pages, with whether lite.html links to each." },
     { "name": "list_comments", "description": "The person's comments on pages, newest first." },
+    { "name": "mark_comments_done", "description": "Tick off comments when the person says to, labelled with the agent's name." },
     { "name": "read_file", "description": "A page's HTML." },
     { "name": "search", "description": "Pages ranked by title, path and text." },
     { "name": "get_links", "description": "A page's inbound and outbound links." },
